@@ -62,8 +62,6 @@ async function actualizarDatos() {
                 datos.hora;
 
             // Actualizar estado del sistema
-            document.getElementById("actualizacion").textContent =
-                "Fecha y hora: " + datos.fecha + " " + datos.hora;
 
         } else {
 
