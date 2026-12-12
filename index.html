@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -16,13 +15,15 @@
     </header>
 
     <main class="dashboard">
-      
-      <section class="status">
-        <h2>Fecha y hora</h2>
-        <p id="fecha">--/--/----</p>
-        <p id="hora">--:--:--</p>
-    </section>
 
+        <!-- ACTIVIDAD 1: FECHA Y HORA -->
+        <section class="status">
+            <h2>Fecha y hora</h2>
+            <p id="fecha">--/--/----</p>
+            <p id="hora">--:--:--</p>
+        </section>
+
+        <!-- VARIABLES AMBIENTALES -->
         <section class="card">
             <h2>Temperatura</h2>
             <p id="temperatura">-- °C</p>
@@ -38,10 +39,55 @@
             <p id="presion">-- hPa</p>
         </section>
 
+        <!-- ESTADO DEL SISTEMA -->
         <section class="status">
             <h2>Estado del sistema</h2>
             <p id="conexion">Esperando conexión con ESP32...</p>
             <p id="actualizacion">Última actualización: --</p>
+        </section>
+
+        <!-- ACTIVIDAD 2: INFORMACIÓN DE RED -->
+        <section class="status" id="actividad2" hidden>
+            <h2>Información de red</h2>
+            <p>Dirección IP: <span id="ip">--</span></p>
+            <p>Red WiFi: <span id="ssid">--</span></p>
+            <p>Intensidad de señal: <span id="rssi">--</span></p>
+        </section>
+
+        <!-- ACTIVIDAD 3: CONTADOR DE VISITAS -->
+        <section class="status" id="actividad3" hidden>
+            <h2>Contador de visitas</h2>
+            <p id="visitas">0</p>
+        </section>
+
+        <!-- ACTIVIDAD 4: REINICIO DEL ESP32 -->
+        <section class="status" id="actividad4" hidden>
+            <h2>Control del sistema</h2>
+            <button id="reiniciar">Reiniciar ESP32</button>
+        </section>
+
+        <!-- ACTIVIDAD 5: INDICADOR DE TEMPERATURA -->
+        <section class="card" id="actividad5" hidden>
+            <h2>Indicador de temperatura</h2>
+            <p id="barraTemperatura">--</p>
+        </section>
+
+        <!-- ACTIVIDAD 6: REGISTRO DE EVENTOS -->
+        <section class="status" id="actividad6" hidden>
+            <h2>Registro de eventos</h2>
+            <ul id="registroEventos">
+                <li>Sin eventos registrados</li>
+            </ul>
+        </section>
+
+        <!-- ACTIVIDAD 8: DIAGNÓSTICO -->
+        <section class="status" id="actividad8" hidden>
+            <h2>Diagnóstico del ESP32</h2>
+            <p>Memoria libre: <span id="memoria">--</span></p>
+            <p>Tiempo activo: <span id="tiempoActivo">--</span></p>
+            <p>Dirección MAC: <span id="mac">--</span></p>
+            <p>Estado WiFi: <span id="estadoWifi">--</span></p>
+            <p>Clientes atendidos: <span id="clientes">--</span></p>
         </section>
 
     </main>
