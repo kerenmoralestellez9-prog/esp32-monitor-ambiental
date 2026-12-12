@@ -5,6 +5,7 @@ const ESP32_URL = "http://192.168.137.109/api";
 async function actualizarDatos() {
 
     try {
+
         const respuesta = await fetch(ESP32_URL, {
             cache: "no-store"
         });
@@ -15,31 +16,53 @@ async function actualizarDatos() {
 
         const datos = await respuesta.json();
 
-        // Mostrar temperatura
+        // =================================
+        // TEMPERATURA
+        // =================================
+
         document.getElementById("temperatura").textContent =
             datos.temperatura.toFixed(1) + " °C";
 
-        // Mostrar humedad
+
+        // =================================
+        // HUMEDAD
+        // =================================
+
         document.getElementById("humedad").textContent =
             datos.humedad.toFixed(1) + " %";
 
-        // Mostrar presión atmosférica
+
+        // =================================
+        // PRESION ATMOSFERICA
+        // =================================
+
         document.getElementById("presion").textContent =
             datos.presion.toFixed(1) + " hPa";
 
-        // Mostrar estado de conexión
+
+        // =================================
+        // ESTADO DE CONEXION
+        // =================================
+
         document.getElementById("conexion").textContent =
             "ESP32 conectado correctamente";
 
-        // Mostrar fecha y hora
+
+        // =================================
+        // FECHA Y HORA
+        // =================================
+
         if (datos.fecha && datos.hora) {
 
+            // Actualizar fecha
             document.getElementById("fecha").textContent =
                 datos.fecha;
 
+            // Actualizar hora
             document.getElementById("hora").textContent =
                 datos.hora;
 
+            // Actualizar estado del sistema
             document.getElementById("actualizacion").textContent =
                 "Fecha y hora: " + datos.fecha + " " + datos.hora;
 
@@ -55,17 +78,29 @@ async function actualizarDatos() {
                 "Fecha y hora no sincronizadas";
         }
 
+
     } catch (error) {
+
+        // =================================
+        // ERROR DE CONEXION
+        // =================================
 
         document.getElementById("conexion").textContent =
             "No se pudo conectar con el ESP32";
 
         console.log("Error:", error);
+
     }
+
 }
 
-// Primera actualización
+
+// =================================
+// INICIAR ACTUALIZACION AUTOMATICA
+// =================================
+
+// Primera lectura
 actualizarDatos();
 
-// Actualizar automáticamente cada 3 segundos
+// Actualizar cada 3 segundos
 setInterval(actualizarDatos, 3000);
