@@ -26,13 +26,25 @@ async function actualizarDatos() {
         document.getElementById("conexion").textContent =
             "ESP32 conectado correctamente";
 
-        if (datos.fecha !== null && datos.hora !== null) {
+        
+if (datos.fecha && datos.hora) {
+    // Mostrar fecha en el recuadro superior
+    document.getElementById("fecha").textContent = datos.fecha;
+
+    // Mostrar hora en el recuadro superior
+    document.getElementById("hora").textContent = datos.hora;
+
+    // Mantener la información en el estado del sistema
     document.getElementById("actualizacion").textContent =
-        "Última actualización: " + datos.fecha + " " + datos.hora;
+        "Fecha y hora: " + datos.fecha + " " + datos.hora;
 } else {
+    document.getElementById("fecha").textContent = "--/--/----";
+    document.getElementById("hora").textContent = "--:--:--";
+
     document.getElementById("actualizacion").textContent =
         "Fecha y hora no sincronizadas";
 }
+
 
     } catch (error) {
 
