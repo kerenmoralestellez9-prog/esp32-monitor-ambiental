@@ -1,0 +1,97 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #263445;
+    min-height: 100vh;
+}
+
+header {
+    background: #173b63;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 {
+    font-size: 30px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #d4e2f0;
+}
+
+.dashboard {
+    width: 90%;
+    max-width: 1000px;
+    margin: 35px auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card,
+.status {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+}
+
+.card {
+    text-align: center;
+}
+
+.card h2 {
+    font-size: 19px;
+    color: #52677e;
+    margin-bottom: 18px;
+}
+
+.card p {
+    font-size: 34px;
+    font-weight: bold;
+    color: #1676b8;
+}
+
+.status {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.status h2 {
+    margin-bottom: 15px;
+}
+
+.status p {
+    margin: 8px;
+}
+
+#conexion {
+    color: #b7791f;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #68798b;
+}
+
+@media (max-width: 600px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+}
