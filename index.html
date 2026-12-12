@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Ambiental ESP32</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>MONITOR AMBIENTAL</h1>
+        <p>Sistema de monitoreo mediante ESP32</p>
+    </header>
+
+    <main class="dashboard">
+      
+      <section class="status">
+        <h2>Fecha y hora</h2>
+        <p id="fecha">--/--/----</p>
+        <p id="hora">--:--:--</p>
+    </section>
+
+        <section class="card">
+            <h2>Temperatura</h2>
+            <p id="temperatura">-- °C</p>
+        </section>
+
+        <section class="card">
+            <h2>Humedad</h2>
+            <p id="humedad">-- %</p>
+        </section>
+
+        <section class="card">
+            <h2>Presión atmosférica</h2>
+            <p id="presion">-- hPa</p>
+        </section>
+
+        <section class="status">
+            <h2>Estado del sistema</h2>
+            <p id="conexion">Esperando conexión con ESP32...</p>
+            <p id="actualizacion">Última actualización: --</p>
+        </section>
+
+        <section class="status">
+            <h2>Fecha y hora</h2>
+            <p id="fecha">Sin sincronizar</p>
+            <p id="hora">--:--:--</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Proyecto ESP32 - MicroPython</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
