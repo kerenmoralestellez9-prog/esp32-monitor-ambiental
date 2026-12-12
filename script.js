@@ -1,6 +1,7 @@
 
 const ESP32_URL = "http://192.168.137.109/api";
 
+// Función para actualizar los datos del ESP32
 async function actualizarDatos() {
 
     try {
@@ -14,37 +15,45 @@ async function actualizarDatos() {
 
         const datos = await respuesta.json();
 
+        // Mostrar temperatura
         document.getElementById("temperatura").textContent =
             datos.temperatura.toFixed(1) + " °C";
 
+        // Mostrar humedad
         document.getElementById("humedad").textContent =
             datos.humedad.toFixed(1) + " %";
 
+        // Mostrar presión atmosférica
         document.getElementById("presion").textContent =
             datos.presion.toFixed(1) + " hPa";
 
+        // Mostrar estado de conexión
         document.getElementById("conexion").textContent =
             "ESP32 conectado correctamente";
 
-        
-if (datos.fecha && datos.hora) {
-    // Mostrar fecha en el recuadro superior
-    document.getElementById("fecha").textContent = datos.fecha;
+        // Mostrar fecha y hora
+        if (datos.fecha && datos.hora) {
 
-    // Mostrar hora en el recuadro superior
-    document.getElementById("hora").textContent = datos.hora;
+            document.getElementById("fecha").textContent =
+                datos.fecha;
 
-    // Mantener la información en el estado del sistema
-    document.getElementById("actualizacion").textContent =
-        "Fecha y hora: " + datos.fecha + " " + datos.hora;
-} else {
-    document.getElementById("fecha").textContent = "--/--/----";
-    document.getElementById("hora").textContent = "--:--:--";
+            document.getElementById("hora").textContent =
+                datos.hora;
 
-    document.getElementById("actualizacion").textContent =
-        "Fecha y hora no sincronizadas";
-}
+            document.getElementById("actualizacion").textContent =
+                "Fecha y hora: " + datos.fecha + " " + datos.hora;
 
+        } else {
+
+            document.getElementById("fecha").textContent =
+                "--/--/----";
+
+            document.getElementById("hora").textContent =
+                "--:--:--";
+
+            document.getElementById("actualizacion").textContent =
+                "Fecha y hora no sincronizadas";
+        }
 
     } catch (error) {
 
@@ -55,6 +64,8 @@ if (datos.fecha && datos.hora) {
     }
 }
 
+// Primera actualización
 actualizarDatos();
 
+// Actualizar automáticamente cada 3 segundos
 setInterval(actualizarDatos, 3000);
