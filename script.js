@@ -1,5 +1,5 @@
 
-const ESP32_URL = "http://192.168.137.109/api";
+const ESP32_URL = "http://192.168.137.67/api";
 
 // Función para actualizar los datos del ESP32
 async function actualizarDatos() {
