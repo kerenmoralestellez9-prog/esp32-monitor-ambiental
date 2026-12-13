@@ -373,12 +373,6 @@ function actualizarEventos(datos) {
     mostrarActividad(6);
 }
 
-// =====================================================
-// ACTIVIDAD 7: DISEÑO ADAPTABLE
-// =====================================================
-
-// La adaptación a celulares y computadoras se realiza
-// mediante CSS. No necesita una función JavaScript.
 
 // =====================================================
 // ACTIVIDAD 8: DIAGNÓSTICO DEL ESP32
