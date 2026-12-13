@@ -4,6 +4,9 @@ const MAX_PUNTOS_GRAFICA = 20;
 
 let historialTemperatura = [];
 let actualizando = false;
+let conexionAnterior = false;
+let reinicioEnCurso = false;
+let generacionConexion = 0;
 
 // =============================================
 // CONTROL DE LEDS
@@ -311,9 +314,12 @@ async function registrarVisita() {
 
         actualizarVisitas(datos);
 
+        return true;
+
     } catch (error) {
 
         console.log("Error al registrar visita:", error);
+        return false;
     }
 }
 
@@ -346,6 +352,13 @@ async function reiniciarESP32() {
         "El ESP32 se está reiniciando..."
     );
 
+    // Invalidar cualquier consulta que hubiera comenzado antes del reinicio.
+    generacionConexion += 1;
+    conexionAnterior = false;
+
+    // Pausar las consultas mientras se solicita el reinicio.
+    reinicioEnCurso = true;
+
     try {
 
         await fetch(
@@ -368,6 +381,11 @@ async function reiniciarESP32() {
             error
         );
     }
+
+    // La próxima respuesta de /api se considerará una reconexión.
+    // En ese momento se volverá a registrar este navegador.
+    conexionAnterior = false;
+    reinicioEnCurso = false;
 
     actualizarTexto(
         "conexion",
@@ -612,11 +630,12 @@ function actualizarDiagnostico(datos) {
 
 async function actualizarDatos() {
 
-    if (actualizando) {
+    if (actualizando || reinicioEnCurso) {
         return;
     }
 
     actualizando = true;
+    const generacionActual = generacionConexion;
 
     try {
 
@@ -661,7 +680,30 @@ async function actualizarDatos() {
         // ACTIVIDAD 8
         actualizarDiagnostico(datos);
 
+        // Registrar el navegador al conectarse por primera vez o
+        // después de que el ESP32 haya reiniciado.
+        if (
+            generacionActual === generacionConexion &&
+            !reinicioEnCurso &&
+            !conexionAnterior
+        ) {
+
+            const visitaRegistrada = await registrarVisita();
+
+            if (
+                visitaRegistrada &&
+                generacionActual === generacionConexion
+            ) {
+                conexionAnterior = true;
+            }
+        }
+
     } catch (error) {
+
+        // Una consulta fallida indica que el ESP32 puede estar reiniciándose.
+        if (generacionActual === generacionConexion) {
+            conexionAnterior = false;
+        }
 
         actualizarTexto(
             "conexion",
@@ -690,8 +732,8 @@ function iniciarMonitor() {
 
     prepararBotonReinicio();
 
-    // Registrar visitante una sola vez al cargar
-    registrarVisita();
+    // La visita se registra después de la primera respuesta correcta de /api.
+    // También se volverá a registrar automáticamente tras una reconexión.
 
     // Primera lectura
     actualizarDatos();
