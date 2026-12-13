@@ -1,25 +1,16 @@
 const ESP32_URL = "http://192.168.137.67";
-
 const INTERVALO_ACTUALIZACION = 3000;
 const MAX_PUNTOS_GRAFICA = 20;
 
-// =====================================================
-// VARIABLES GENERALES
-// =====================================================
-
 let historialTemperatura = [];
-let ultimaCantidadEventos = 0;
 
-// =====================================================
+
 // FUNCIONES AUXILIARES
-// =====================================================
+
 
 function mostrarActividad(numero) {
     const seccion = document.getElementById("actividad" + numero);
-
-    if (seccion) {
-        seccion.hidden = false;
-    }
+    if (seccion) seccion.hidden = false;
 }
 
 function actualizarTexto(id, valor) {
@@ -48,7 +39,7 @@ function obtenerIdentificador() {
 }
 
 // =====================================================
-// ACTIVIDAD 1: FECHA, HORA Y SENSORES
+// ACTIVIDAD 1
 // =====================================================
 
 function actualizarSensores(datos) {
@@ -80,8 +71,7 @@ function actualizarSensores(datos) {
 
         actualizarTexto(
             "actualizacion",
-            "Última actualización: " +
-            datos.fecha + " " + datos.hora
+            "Última actualización: " + datos.fecha + " " + datos.hora
         );
     } else {
         actualizarTexto("fecha", "--/--/----");
@@ -94,7 +84,7 @@ function actualizarSensores(datos) {
 }
 
 // =====================================================
-// ACTIVIDAD 2: INFORMACIÓN DE CONEXIÓN WIFI
+// ACTIVIDAD 2
 // =====================================================
 
 function actualizarConexion(datos) {
@@ -113,7 +103,7 @@ function actualizarConexion(datos) {
 }
 
 // =====================================================
-// ACTIVIDAD 3: CONTADOR DE VISITANTES
+// ACTIVIDAD 3
 // =====================================================
 
 async function registrarVisita() {
@@ -121,19 +111,14 @@ async function registrarVisita() {
     try {
         const identificador = obtenerIdentificador();
 
-        const respuesta = await fetch(
-            ESP32_URL + "/visita",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain"
-                },
-                body: JSON.stringify({
-                    id: identificador
-                }),
-                cache: "no-store"
-            }
-        );
+        const respuesta = await fetch(ESP32_URL + "/visita", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: JSON.stringify({ id: identificador }),
+            cache: "no-store"
+        });
 
         if (!respuesta.ok) {
             throw new Error("No se pudo registrar la visita");
@@ -145,21 +130,59 @@ async function registrarVisita() {
         mostrarActividad(3);
 
     } catch (error) {
-        console.log("Error al registrar visitante:", error);
-    }
-}
-
-function actualizarVisitas(datos) {
-
-    if (datos.visitas !== undefined) {
-        actualizarTexto("visitas", datos.visitas);
-        mostrarActividad(3);
+        console.log("Error al registrar visita:", error);
     }
 }
 
 // =====================================================
-// ACTIVIDAD 4: REINICIAR ESP32
+// ACTIVIDAD 4
 // =====================================================
+
+function crearBotonReinicio() {
+
+    // Buscar la sección de la actividad 4.
+    let seccion = document.getElementById("actividad4");
+
+    // Si no existe, crearla automáticamente.
+    if (!seccion) {
+        seccion = document.createElement("section");
+        seccion.id = "actividad4";
+        document.body.appendChild(seccion);
+    }
+
+    seccion.hidden = false;
+
+    // Crear un título si no existe.
+    if (!seccion.querySelector("h2")) {
+        const titulo = document.createElement("h2");
+        titulo.textContent = "Actividad 4: Reinicio del ESP32";
+        seccion.appendChild(titulo);
+    }
+
+    // Evitar crear botones duplicados.
+    let boton = document.getElementById("reiniciar");
+
+    if (!boton) {
+        boton = document.createElement("button");
+        boton.id = "reiniciar";
+        boton.type = "button";
+        boton.textContent = "Reiniciar ESP32";
+
+        boton.style.backgroundColor = "#287a48";
+        boton.style.color = "#ffffff";
+        boton.style.border = "none";
+        boton.style.padding = "13px 22px";
+        boton.style.borderRadius = "8px";
+        boton.style.fontSize = "16px";
+        boton.style.fontWeight = "bold";
+        boton.style.cursor = "pointer";
+        boton.style.margin = "12px 0";
+
+        seccion.appendChild(boton);
+    }
+
+    boton.addEventListener("click", reiniciarESP32);
+}
 
 async function reiniciarESP32() {
 
@@ -167,9 +190,7 @@ async function reiniciarESP32() {
         "¿Estás segura de que deseas reiniciar el ESP32?"
     );
 
-    if (!confirmar) {
-        return;
-    }
+    if (!confirmar) return;
 
     const boton = document.getElementById("reiniciar");
 
@@ -184,31 +205,22 @@ async function reiniciarESP32() {
     );
 
     try {
-        const respuesta = await fetch(
-            ESP32_URL + "/reiniciar",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain"
-                },
-                cache: "no-store"
-            }
-        );
-
-        if (!respuesta.ok) {
-            throw new Error("Respuesta no válida");
-        }
+        await fetch(ESP32_URL + "/reiniciar", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            cache: "no-store"
+        });
 
     } catch (error) {
-        // Es normal que la conexión se interrumpa
-        // cuando el ESP32 se reinicia.
-
-        console.log("Solicitud de reinicio enviada:", error);
+        // La conexión puede interrumpirse al reiniciar.
+        console.log("Conexión interrumpida durante el reinicio:", error);
     }
 
     actualizarTexto(
         "conexion",
-        "Reiniciando. Espera a que el ESP32 vuelva a conectarse."
+        "Reinicio solicitado. Esperando al ESP32..."
     );
 
     setTimeout(() => {
@@ -220,35 +232,31 @@ async function reiniciarESP32() {
 }
 
 // =====================================================
-// ACTIVIDAD 5: GRÁFICA DE TEMPERATURA
+// ACTIVIDAD 5
 // =====================================================
 
 function prepararGrafica() {
 
     const seccion = document.getElementById("actividad5");
-
-    if (!seccion) {
-        return;
-    }
+    if (!seccion) return;
 
     let grafica = document.getElementById("graficaTemperatura");
 
     if (!grafica) {
         grafica = document.createElement("div");
         grafica.id = "graficaTemperatura";
-
         grafica.style.width = "100%";
         grafica.style.marginTop = "15px";
-
         seccion.appendChild(grafica);
     }
 }
 
 function actualizarGrafica(temperatura) {
 
-    if (temperatura === undefined || !Number.isFinite(Number(temperatura))) {
-        return;
-    }
+    if (
+        temperatura === undefined ||
+        !Number.isFinite(Number(temperatura))
+    ) return;
 
     historialTemperatura.push(Number(temperatura));
 
@@ -259,10 +267,7 @@ function actualizarGrafica(temperatura) {
     prepararGrafica();
 
     const grafica = document.getElementById("graficaTemperatura");
-
-    if (!grafica) {
-        return;
-    }
+    if (!grafica) return;
 
     grafica.innerHTML = "";
 
@@ -279,14 +284,13 @@ function actualizarGrafica(temperatura) {
     valores.style.padding = "10px";
     valores.style.borderBottom = "1px solid #999";
 
-    historialTemperatura.forEach((valor, indice) => {
+    const minimo = Math.min(...historialTemperatura);
+    const maximo = Math.max(...historialTemperatura);
+    const rango = Math.max(maximo - minimo, 1);
+
+    historialTemperatura.forEach(valor => {
 
         const barra = document.createElement("div");
-
-        const minimo = Math.min(...historialTemperatura);
-        const maximo = Math.max(...historialTemperatura);
-        const rango = Math.max(maximo - minimo, 1);
-
         const altura = 25 + ((valor - minimo) / rango) * 100;
 
         barra.style.flex = "1";
@@ -294,8 +298,6 @@ function actualizarGrafica(temperatura) {
         barra.style.height = altura + "px";
         barra.style.background = "#43875a";
         barra.style.borderRadius = "4px 4px 0 0";
-        barra.style.position = "relative";
-
         barra.title = valor.toFixed(1) + " °C";
 
         valores.appendChild(barra);
@@ -304,10 +306,8 @@ function actualizarGrafica(temperatura) {
     grafica.appendChild(valores);
 
     const ultimo = document.createElement("p");
-
     ultimo.textContent =
-        "Temperatura actual: " +
-        Number(temperatura).toFixed(1) + " °C";
+        "Temperatura actual: " + Number(temperatura).toFixed(1) + " °C";
 
     grafica.appendChild(ultimo);
 
@@ -315,30 +315,23 @@ function actualizarGrafica(temperatura) {
 }
 
 // =====================================================
-// ACTIVIDAD 6: REGISTRO DE EVENTOS
+// ACTIVIDAD 6
 // =====================================================
 
 function actualizarEventos(datos) {
 
-    const eventos = datos.eventos;
-
-    if (!Array.isArray(eventos)) {
-        return;
-    }
+    if (!Array.isArray(datos.eventos)) return;
 
     const contenedor = document.getElementById("registroEventos");
-
-    if (!contenedor) {
-        return;
-    }
+    if (!contenedor) return;
 
     contenedor.innerHTML = "";
 
-    if (eventos.length === 0) {
+    if (datos.eventos.length === 0) {
         contenedor.textContent = "No hay eventos registrados.";
     } else {
 
-        eventos.forEach(evento => {
+        datos.eventos.forEach(evento => {
 
             const elemento = document.createElement("div");
 
@@ -349,71 +342,50 @@ function actualizarEventos(datos) {
             if (typeof evento === "string") {
                 elemento.textContent = evento;
             } else {
-                const hora = evento.hora || "--:--:--";
-                const temperatura =
-                    evento.temperatura !== undefined
-                        ? evento.temperatura + " °C"
-                        : "Sin dato";
-
-                const estado = evento.estado_led || "Sin dato";
-                const ip = evento.ip || "Sin dato";
-
                 elemento.textContent =
-                    hora +
-                    " | Temperatura: " + temperatura +
-                    " | LED: " + estado +
-                    " | IP: " + ip;
+                    (evento.hora || "--:--:--") +
+                    " | Temperatura: " +
+                    (evento.temperatura ?? "Sin dato") +
+                    " °C | LED: " +
+                    (evento.estado_led || "Sin dato") +
+                    " | IP: " +
+                    (evento.ip || "Sin dato");
             }
 
             contenedor.appendChild(elemento);
         });
     }
 
-    ultimaCantidadEventos = eventos.length;
     mostrarActividad(6);
 }
 
 
 // =====================================================
-// ACTIVIDAD 8: DIAGNÓSTICO DEL ESP32
+// ACTIVIDAD 8
 // =====================================================
 
 function actualizarDiagnostico(datos) {
 
     let hayDatos = false;
 
-    if (datos.memoria !== undefined) {
-        actualizarTexto("memoria", datos.memoria);
-        hayDatos = true;
-    } else if (datos.memoria_libre !== undefined) {
-        actualizarTexto("memoria", datos.memoria_libre);
-        hayDatos = true;
-    }
+    const campos = {
+        memoria: ["memoria", "memoria_libre"],
+        tiempoActivo: ["tiempoActivo", "uptime"],
+        mac: ["mac"],
+        estadoWifi: ["estadoWifi", "estado_wifi"],
+        clientes: ["clientes"]
+    };
 
-    if (datos.tiempoActivo !== undefined) {
-        actualizarTexto("tiempoActivo", datos.tiempoActivo);
-        hayDatos = true;
-    } else if (datos.uptime !== undefined) {
-        actualizarTexto("tiempoActivo", datos.uptime);
-        hayDatos = true;
-    }
+    for (const [id, nombres] of Object.entries(campos)) {
 
-    if (datos.mac !== undefined) {
-        actualizarTexto("mac", datos.mac);
-        hayDatos = true;
-    }
+        for (const nombre of nombres) {
 
-    if (datos.estadoWifi !== undefined) {
-        actualizarTexto("estadoWifi", datos.estadoWifi);
-        hayDatos = true;
-    } else if (datos.estado_wifi !== undefined) {
-        actualizarTexto("estadoWifi", datos.estado_wifi);
-        hayDatos = true;
-    }
-
-    if (datos.clientes !== undefined) {
-        actualizarTexto("clientes", datos.clientes);
-        hayDatos = true;
+            if (datos[nombre] !== undefined) {
+                actualizarTexto(id, datos[nombre]);
+                hayDatos = true;
+                break;
+            }
+        }
     }
 
     if (hayDatos) {
@@ -422,7 +394,7 @@ function actualizarDiagnostico(datos) {
 }
 
 // =====================================================
-// FUNCIÓN PRINCIPAL: ACTUALIZAR TODA LA PÁGINA
+// FUNCIÓN PRINCIPAL: ACTUALIZAR LA PÁGINA
 // =====================================================
 
 async function actualizarDatos() {
@@ -431,9 +403,7 @@ async function actualizarDatos() {
 
         const respuesta = await fetch(
             ESP32_URL + "/api",
-            {
-                cache: "no-store"
-            }
+            { cache: "no-store" }
         );
 
         if (!respuesta.ok) {
@@ -442,29 +412,22 @@ async function actualizarDatos() {
 
         const datos = await respuesta.json();
 
-        // Estado general de conexión
         actualizarTexto(
             "conexion",
             "ESP32 conectado correctamente"
         );
 
-        // Actividad 1
+        // Actividades 1, 2, 3, 5, 6 y 8.
         actualizarSensores(datos);
-
-        // Actividad 2
         actualizarConexion(datos);
-
-        // Actividad 3
-        actualizarVisitas(datos);
-
-        // Actividad 5
+        actualizarTexto("visitas", datos.visitas);
         actualizarGrafica(datos.temperatura);
-
-        // Actividad 6
         actualizarEventos(datos);
-
-        // Actividad 8
         actualizarDiagnostico(datos);
+
+        if (datos.visitas !== undefined) {
+            mostrarActividad(3);
+        }
 
     } catch (error) {
 
@@ -481,28 +444,26 @@ async function actualizarDatos() {
 // INICIALIZACIÓN GENERAL
 // =====================================================
 
-document.addEventListener("DOMContentLoaded", () => {
+function iniciarMonitor() {
 
-    // Actividad 4: botón de reinicio
-    const botonReiniciar = document.getElementById("reiniciar");
+    // Crear y mostrar el botón de la actividad 4.
+    crearBotonReinicio();
 
-    if (botonReiniciar) {
-        botonReiniciar.addEventListener(
-            "click",
-            reiniciarESP32
-        );
-    }
-
-    // Actividad 3: registrar visitante
+    // Registrar visitante.
     registrarVisita();
 
-    // Obtener información inicial
+    // Primera lectura de sensores.
     actualizarDatos();
 
-    // Actualizar información periódicamente
+    // Actualizaciones periódicas.
     setInterval(
         actualizarDatos,
         INTERVALO_ACTUALIZACION
     );
+}
 
-});
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarMonitor);
+} else {
+    iniciarMonitor();
+}
