@@ -1,10 +1,4 @@
-
-/* =========================================
-   MONITOR AMBIENTAL ESP32
-   DISEÑO NATURAL - VERDE
-   ========================================= */
-
-* {
+ {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -195,6 +189,77 @@ header p {
 
 #reiniciar:hover {
     background: var(--verde-oscuro);
+}
+
+/* =====================================
+   CONTROL DE LEDS
+   ===================================== */
+
+.led-control {
+    margin: 15px auto;
+    padding: 20px;
+    max-width: 350px;
+    background: var(--verde-suave);
+    border-radius: 15px;
+}
+
+.led-control h3 {
+    color: var(--verde-oscuro);
+    margin-bottom: 18px;
+}
+
+.led-indicador {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.led {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-block;
+    background: #64748b;
+    border: 2px solid #475569;
+}
+
+.led.encendido {
+    background: #1683ff;
+    border-color: #0759b5;
+    box-shadow:
+        0 0 12px #1683ff,
+        0 0 25px rgba(22, 131, 255, 0.55);
+}
+
+.led.apagado {
+    background: #64748b;
+    border-color: #475569;
+    box-shadow: none;
+}
+
+#botonLed1 {
+    background: var(--verde-principal);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 25px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+#botonLed1:hover {
+    background: var(--verde-oscuro);
+}
+
+#botonLed1:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* ACTIVIDAD 6: REGISTRO DE EVENTOS */
