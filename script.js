@@ -1,9 +1,3 @@
-
-/* =====================================================
-   MONITOR AMBIENTAL ESP32
-   SCRIPT GENERAL - ACTIVIDADES 1 A 8
-   ===================================================== */
-
 const ESP32_URL = "http://192.168.137.67";
 const INTERVALO_ACTUALIZACION = 3000;
 const MAX_PUNTOS_GRAFICA = 20;
